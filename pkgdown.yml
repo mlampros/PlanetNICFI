@@ -1,7 +1,9 @@
-pandoc: 2.19.2
-pkgdown: 2.0.7
+pandoc: 3.8.3
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   planet_nicfi_functionality: planet_nicfi_functionality.html
-last_built: 2023-12-04T04:39Z
-
+last_built: 2027-01-01T13:05Z
+urls:
+  reference: https://mlampros.github.io/PlanetNICFI/reference
+  article: https://mlampros.github.io/PlanetNICFI/articles
