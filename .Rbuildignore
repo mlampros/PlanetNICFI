@@ -1,8 +1,12 @@
 ^Dockerfile$
-^.git$
-^.github$
-^\.ccache$
+^\.git$
 ^\.github$
-^tic\.R$
+^\.ccache$
+^\.Rhistory$
+^.*\.Rproj$
+^\.Rproj\.user$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
 ^inst/NICFI_General_FAQs.pdf$
 ^man/figures/nicfi_tropical_forests.png$

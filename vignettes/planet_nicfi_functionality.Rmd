@@ -19,6 +19,10 @@ knitr::opts_chunk$set(fig.width = 6,
 ```
 
 
+**Note (2027-01-01):** The free access to the PlanetScope Tropical Mosaics through the NICFI Satellite Data Program ended at the start of March 2025 (see [issue 2](https://github.com/mlampros/PlanetNICFI/issues/2) of the Github repository). Since then the Planet Mosaics API returns these mosaics only to accounts with a paid *Tropical Forest Observatory* subscription, therefore the code of this vignette runs only with an API key of such an account. The package is no longer maintained.
+
+<br>
+
 This vignette shows the functionality of the [PlanetNICFI](https://CRAN.R-project.org/package=PlanetNICFI) R package based on a *change detection* use case. The official website of [NICFI](https://www.nicfi.no/) (Norway's International Climate and Forest Initiative) includes all the details about the initiative against global deforestation. This initiative was also covered extensively on the web especially from the [provider of the free Satellite Imagery](https://www.planet.com/pulse/universal-access-to-satellite-monitoring-paves-the-way-to-protect-the-worlds-tropical-forests/). Users have the opportunity to download high-resolution imagery of forests globally using a [simple sign up form](https://www.planet.com/nicfi/).
 
 To take advantage of the **PlanetNICFI** R package you will need also an **API key** which you can receive once you are registered. For more details see the [Getting Started with Planet APIs](https://developers.planet.com/quickstart/apis/) website. 
@@ -37,7 +41,7 @@ To spot deforestation areas we will perform change detection based on a **Sugarc
 * the **first bi-annual** Image of **2016**
 * the **first bi-annual** Image of **2018**
 
-and the following Well Known Text (WKT) as a cropped area utilizing [geojson.io](http://geojson.io),
+and the following Well Known Text (WKT) as a cropped area utilizing [geojson.io](https://geojson.io),
 
 ```{r}
 

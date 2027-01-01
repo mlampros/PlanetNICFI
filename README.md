@@ -1,18 +1,23 @@
 
-[![tic](https://github.com/mlampros/PlanetNICFI/workflows/tic/badge.svg?branch=master)](https://github.com/mlampros/PlanetNICFI/actions)
-[![codecov.io](https://codecov.io/github/mlampros/PlanetNICFI/coverage.svg?branch=master)](https://codecov.io/github/mlampros/PlanetNICFI?branch=master)
-[![CRAN_Status_Badge](http://www.r-pkg.org/badges/version/PlanetNICFI)](https://CRAN.R-project.org/package=PlanetNICFI)
-[![Downloads](http://cranlogs.r-pkg.org/badges/grand-total/PlanetNICFI?color=blue)](http://www.r-pkg.org/pkg/PlanetNICFI)
-<a href="https://www.buymeacoffee.com/VY0x8snyh" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" height="21px" ></a>
+[![R-CMD-check](https://github.com/mlampros/PlanetNICFI/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/mlampros/PlanetNICFI/actions/workflows/R-CMD-check.yaml)
+[![CRAN_Status_Badge](https://www.r-pkg.org/badges/version/PlanetNICFI)](https://CRAN.R-project.org/package=PlanetNICFI)
+[![Downloads](https://cranlogs.r-pkg.org/badges/grand-total/PlanetNICFI?color=blue)](https://www.r-pkg.org/pkg/PlanetNICFI)
 [![](https://img.shields.io/docker/automated/mlampros/planetnicfi.svg)](https://hub.docker.com/r/mlampros/planetnicfi)
-[![Dependencies](https://tinyverse.netlify.com/badge/PlanetNICFI)](https://cran.r-project.org/package=PlanetNICFI)
 
 
 ## PlanetNICFI
 
 <br>
 
-The **PlanetNICFI** R package includes functions to download and process the [NICFI](https://www.nicfi.no/) (**Norway's International Climate and Forest Initiative**) Planet Satellite Imagery utilizing the [Planet Mosaics API](https://developers.planet.com/docs/basemaps/reference/#tag/Basemaps-and-Mosaics). More details on the functionality of PlanetNICFI can be found in the [blog-post](http://mlampros.github.io/2021/06/12/Planet_NICFI_Satellite_Imagery/), Vignette and in the package Documentation ( *scroll down for information on how to use the* **docker image** )
+**2027-01-01: this package is no longer maintained**
+
+- The **free access** to the PlanetScope Tropical Mosaics through the NICFI Satellite Data Program **ended at the start of March 2025** (see [issue 2](https://github.com/mlampros/PlanetNICFI/issues/2)). Since then the Planet Mosaics API returns these mosaics only to accounts with a paid **Tropical Forest Observatory** subscription of Planet and KSAT.
+- I no longer have access to the imagery, therefore I can not test the package against the Planet Mosaics API. For this reason the package is being archived on CRAN (January 2027) and version **1.0.6** of this repository is the last one. The repository stays available.
+- With an API key that has no access, the *nicfi_mosaics()* and *nicfi_quads_bbox()* functions give an error that explains the above. The changes of version 1.0.6 are listed in the [NEWS.md](https://github.com/mlampros/PlanetNICFI/blob/master/NEWS.md) file.
+
+<br>
+
+The **PlanetNICFI** R package includes functions to download and process the [NICFI](https://www.nicfi.no/) (**Norway's International Climate and Forest Initiative**) Planet Satellite Imagery utilizing the [Planet Mosaics API](https://developers.planet.com/docs/basemaps/reference/#tag/Basemaps-and-Mosaics). More details on the functionality of PlanetNICFI can be found in the [blog-post](https://mlampros.github.io/2021/06/12/Planet_NICFI_Satellite_Imagery/), Vignette and in the package Documentation ( *scroll down for information on how to use the* **docker image** )
 
 <br>
 
@@ -72,18 +77,18 @@ and on **Windows 10** based on a [web-tutorial](https://www.tutorialexample.com/
 
 <br>
 
-To install the package from CRAN use, 
+To install the latest version (1.0.6) of the package from Github use,
 
 ```R
-install.packages("PlanetNICFI")
+remotes::install_github('mlampros/PlanetNICFI')
 
 ```
 <br>
 
-and to download the latest version of the package from Github,
+and to install the last version that was published on CRAN (1.0.5, it also works after the package is archived on CRAN),
 
 ```R
-remotes::install_github('mlampros/PlanetNICFI')
+remotes::install_version("PlanetNICFI", version = "1.0.5")
 
 ```
 
@@ -197,9 +202,9 @@ If you use the **PlanetNICFI** R package in your paper or research please cite:
 @Manual{,
   title = {{PlanetNICFI}: Processing of the 'Planet NICFI' Satellite Imagery using R},
   author = {Lampros Mouselimis},
-  year = {2023},
-  note = {R package version 1.0.5 using Imagery 2021 Planet Labs Inc. All use subject to the Participant License Agreement},
-  url = {https://CRAN.R-project.org/package=PlanetNICFI},
+  year = {2027},
+  note = {R package version 1.0.6 using Imagery 2021 Planet Labs Inc. All use subject to the Participant License Agreement},
+  url = {https://github.com/mlampros/PlanetNICFI},
 }
 ```
 

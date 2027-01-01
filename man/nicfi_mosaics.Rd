@@ -29,6 +29,13 @@ an object of class list
 \description{
 Returns all 'monthly' or 'bi-annually' mosaic files of the NICFI data
 }
+\details{
+The free access to the PlanetScope Tropical Mosaics through the NICFI Satellite Data Program ended at the start of March 2025. Since then the Planet Mosaics API returns
+these mosaics only to accounts with a paid 'Tropical Forest Observatory' subscription (see \url{https://github.com/mlampros/PlanetNICFI/issues/2}). An API key without
+access gives an error.
+
+The Planet Mosaics API returns the mosaics in pages. The function follows the link to the next page until all mosaics are received.
+}
 \examples{
 
 \dontrun{

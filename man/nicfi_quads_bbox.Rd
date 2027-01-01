@@ -35,6 +35,11 @@ an object of class list
 \description{
 Computes the NICFI Quads based on a mosaic-id and a specified Area of Interest (bounding box or Well Known Text)
 }
+\details{
+The free access to the PlanetScope Tropical Mosaics through the NICFI Satellite Data Program ended at the start of March 2025. Since then the Planet Mosaics API returns
+the Quads only to accounts with a paid 'Tropical Forest Observatory' subscription (see \url{https://github.com/mlampros/PlanetNICFI/issues/2}). An API key without
+access gives an error.
+}
 \examples{
 
 \dontrun{

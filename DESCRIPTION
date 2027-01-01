@@ -1,11 +1,12 @@
 Package: PlanetNICFI
 Type: Package
 Title: Processing of the 'Planet NICFI' Satellite Imagery
-Version: 1.0.5
-Date: 2023-09-28
+Version: 1.0.6
+Date: 2027-01-01
 Authors@R: c( person(given = "Lampros", family = "Mouselimis", email = "mouselimislampros@gmail.com", role = c("aut", "cre"), comment = c(ORCID = "https://orcid.org/0000-0002-8024-1546")),  person("Planet Labs", "Inc", role = "cph") )
-URL: https://github.com/mlampros/PlanetNICFI
-Description: It includes functions to download and process the 'Planet NICFI' (Norway's International Climate and Forest Initiative) Satellite Imagery utilizing the Planet Mosaics API <https://developers.planet.com/docs/basemaps/reference/#tag/Basemaps-and-Mosaics>. 'GDAL' (library for raster and vector geospatial data formats) and 'aria2c' (paralleled download utility) must be installed and configured in the user's Operating System.
+URL: https://github.com/mlampros/PlanetNICFI, https://mlampros.github.io/PlanetNICFI/
+BugReports: https://github.com/mlampros/PlanetNICFI/issues
+Description: It includes functions to download and process the 'Planet NICFI' (Norway's International Climate and Forest Initiative) Satellite Imagery utilizing the Planet Mosaics API <https://developers.planet.com/docs/basemaps/reference/#tag/Basemaps-and-Mosaics>. 'GDAL' (library for raster and vector geospatial data formats) and 'aria2c' (paralleled download utility) must be installed and configured in the user's Operating System. The free access to this imagery through the 'NICFI' Satellite Data Program ended at the start of March 2025. Since then the Planet Mosaics API returns the mosaics only to accounts with a paid 'Tropical Forest Observatory' subscription.
 License: GPL-3
 Copyright: inst/COPYRIGHTS
 Encoding: UTF-8
@@ -21,7 +22,7 @@ Imports:
 Suggests: 
     rmarkdown,
     knitr,
-    testthat (>= 3.0.0)
-RoxygenNote: 7.2.3
+    testthat (>= 3.2.0)
+RoxygenNote: 7.3.2
 Config/testthat/edition: 3
 VignetteBuilder: knitr

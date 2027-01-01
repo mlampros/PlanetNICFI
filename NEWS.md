@@ -1,4 +1,17 @@
 
+## PlanetNICFI 1.0.6
+
+* **This is the last version of the package.** The free access to the PlanetScope Tropical Mosaics through the NICFI Satellite Data Program ended at the start of March 2025 (see https://github.com/mlampros/PlanetNICFI/issues/2). Since then the Planet Mosaics API returns these mosaics only to accounts with a paid 'Tropical Forest Observatory' subscription. I no longer have access to the imagery and I can not test the package against the API, therefore the package is being archived on CRAN (January 2027) and it is no longer maintained. The changes of this version were tested with saved responses and with a local web server, not with the Planet Mosaics API.
+* The *nicfi_mosaics()* and *nicfi_quads_bbox()* functions now give an error that explains the end of the free program when the Planet API does not accept the API key (HTTP status 401 or 403) or returns no mosaics. Any other failed request gives an error with the HTTP status. The API key that is part of a weblink is not shown in these error messages.
+* The *nicfi_mosaics()* function now returns the mosaics of all pages of the response (it follows the link to the next page). Before, only the mosaics of the first page were returned.
+* The *aria2c_bulk_donwload()* function now also works if the *default_directory* includes spaces (before, the files were saved in another directory without an error), it gives an error if the 'aria2c' command is not installed, and the message for a failed download points to the exit status values of 'aria2c'.
+* The *sequential_download_paths()* function now downloads the files in binary mode (before, the images could be corrupted on Windows with some download methods), it gives an error if a download fails and it checks the *aria2c_file_paths* parameter.
+* The *create_VRT_from_dir()* function now uses only the files that end with the *file_extension* (before, a file such as 'image.tif.aux.xml' was used too) and it gives an error if the .vrt file was not created.
+* The *aria2c_download_paths()* function gives an error if the output of the *nicfi_quads_bbox()* function does not include any Quads, and the *nicfi_quads_bbox()* function gives an error if one of 'xmin', 'xmax', 'ymin', 'ymax' is missing in the *bbox_AOI* parameter.
+* I replaced the Planet API key that was part of the weblinks in the two test data files (*tests/testthat/mosaics.RDS* and *tests/testthat/quads.RDS*) with a placeholder.
+* I added tests for the exported functions. The tests do not contact the Planet API.
+* I replaced the 'tic' Github action with the 'R-CMD-check' and 'pkgdown' Github actions and I updated the remaining Github actions and the README.md file.
+
 ## PlanetNICFI 1.0.5
 
 * I updated the README.md file by including the weblink for the "NICFI Satellite Data Program user community code repositories"

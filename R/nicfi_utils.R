@@ -67,6 +67,71 @@ proj_info_extract = function(path_to_raster, verbose = FALSE) {
 
 
 
+#' Information about the end of the free access to the 'Planet NICFI' imagery
+#'
+#' @return a character string
+#'
+#' @keywords internal
+
+nicfi_program_end_info = function() {
+
+  paste0("The free access to the PlanetScope Tropical Mosaics through the NICFI Satellite Data Program ended at the start of March 2025. ",
+         "Since then the Planet Mosaics API returns these mosaics only to accounts with a paid 'Tropical Forest Observatory' subscription ",
+         "(see https://github.com/mlampros/PlanetNICFI/issues/2).")
+}
+
+
+
+#' Check the HTTP status of a response of the Planet Mosaics API
+#'
+#' @param status_code an integer specifying the HTTP status code of the response
+#' @param url a character string specifying the requested URL. Everything after the question mark (which can include the API key) is not shown in the error message
+#' @return it doesn't return a value. It gives an error if the status code is 400 or higher
+#'
+#' @importFrom glue glue
+#'
+#' @keywords internal
+
+planet_api_check_status = function(status_code, url) {
+
+  if (status_code < 400) return(invisible(NULL))
+
+  url_show = sub("[?].*$", "", url)                                       # the query string might include the API key
+
+  if (status_code %in% c(401, 403)) {
+    stop(glue::glue("The Planet API did not accept the API key for '{url_show}' (HTTP status {status_code})! {nicfi_program_end_info()}"), call. = F)
+  }
+
+  stop(glue::glue("The request to '{url_show}' failed with the HTTP status {status_code}!"), call. = F)
+}
+
+
+
+#' Request to the Planet Mosaics API
+#'
+#' @param url a character string specifying the URL of the request
+#' @param planet_api_key a character string specifying the Planet API key
+#' @return the parsed content of the response (a list)
+#'
+#' @importFrom httr GET authenticate content status_code
+#'
+#' @keywords internal
+
+planet_api_get = function(url, planet_api_key) {
+
+  if (!inherits(planet_api_key, 'character') || length(planet_api_key) != 1 || is.na(planet_api_key) || planet_api_key == '') {
+    stop("The 'planet_api_key' parameter must be a (non-empty) character string!", call. = F)
+  }
+
+  query_response = httr::GET(url = url, config = httr::authenticate(user = planet_api_key, password = ""))
+
+  planet_api_check_status(status_code = httr::status_code(query_response), url = url)
+
+  httr::content(x = query_response, as = "parsed")
+}
+
+
+
 #' Returns all 'monthly' or 'bi-annually' mosaic files of the NICFI data
 #'
 #' @param planet_api_key a character string specifying the Planet API key (see the references on how to acquire this key)
@@ -75,6 +140,14 @@ proj_info_extract = function(path_to_raster, verbose = FALSE) {
 #' @param URL this character string specifies the default URL which is required to come to the output mosaic metadata information
 #' @param verbose a boolean. If TRUE then information will be printed out in the console
 #' @return an object of class list
+#'
+#' @details
+#'
+#' The free access to the PlanetScope Tropical Mosaics through the NICFI Satellite Data Program ended at the start of March 2025. Since then the Planet Mosaics API returns
+#' these mosaics only to accounts with a paid 'Tropical Forest Observatory' subscription (see \url{https://github.com/mlampros/PlanetNICFI/issues/2}). An API key without
+#' access gives an error.
+#'
+#' The Planet Mosaics API returns the mosaics in pages. The function follows the link to the next page until all mosaics are received.
 #'
 #' @references
 #'
@@ -137,17 +210,31 @@ nicfi_mosaics = function(planet_api_key,
   if (verbose) t_start = proc.time()
   if (!type %in% c('monthly', 'bi_annually')) stop("The 'type' parameter must be either 'monthly' or 'bi_annually'!", call. = F)
 
-  query_response = httr::GET(url = URL, config = httr::authenticate(user = planet_api_key, password = ""))
-  content_response = httr::content(x = query_response, as = "parsed")
+  # the API returns the mosaics in pages (by default 50 mosaics per page), therefore the '_next' link of
+  # every page is followed until all mosaics are received
 
-  link = content_response$`_links`$`_self`
-  mosaics = content_response$mosaics
+  link = NULL
+  mosaics = list()
+  next_page = URL
+  pages_seen = character(0)
+
+  while (!is.null(next_page) && !(next_page %in% pages_seen)) {
+
+    pages_seen = c(pages_seen, next_page)
+    content_response = planet_api_get(url = next_page, planet_api_key = planet_api_key)
+
+    if (is.null(link)) link = content_response$`_links`$`_self`
+    if (length(content_response$mosaics) == 0) break
+
+    mosaics = c(mosaics, content_response$mosaics)
+    next_page = content_response$`_links`$`_next`
+  }
 
   valid_nicfi_image_types = unique(unlist(lapply(mosaics, function(x) unlist(x$item_types))))
   if (any(is.na(valid_nicfi_image_types))) stop("It seems that the valid nicfi image types include NA's!", call. = F)
   if (any(valid_nicfi_image_types == "")) stop("It seems that the valid nicfi image types include empty strings!", call. = F)
-  if (length(valid_nicfi_image_types) == 0) stop("It seems that for your Planet API key there are no valid Planet NICFI image types!", call. = F)
-  
+  if (length(valid_nicfi_image_types) == 0) stop(paste("It seems that for your Planet API key there are no valid Planet NICFI image types!", nicfi_program_end_info()), call. = F)
+
   user_has_img_types = paste(sapply(valid_nicfi_image_types, function(x) glue::glue("'{x}'")), collapse = ', ')
   if (verbose) cat(glue::glue("As of '2023-09-01' valid 'NICFI' Image types are 'PSScene' and 'REOrthoTile'! Your current Planet NICFI subscription returns {user_has_img_types}! If you encounter any errors, please follow the suggested registration in https://www.planet.com/nicfi/"), '\n')
   
@@ -223,6 +310,12 @@ nicfi_mosaics = function(planet_api_key,
 #' @param verbose a boolean. If TRUE then information will be printed out in the console
 #' @return an object of class list
 #'
+#' @details
+#'
+#' The free access to the PlanetScope Tropical Mosaics through the NICFI Satellite Data Program ended at the start of March 2025. Since then the Planet Mosaics API returns
+#' the Quads only to accounts with a paid 'Tropical Forest Observatory' subscription (see \url{https://github.com/mlampros/PlanetNICFI/issues/2}). An API key without
+#' access gives an error.
+#'
 #' @references
 #'
 #' https://developers.planet.com/docs/basemaps/reference/#tag/Basemaps-and-Mosaics
@@ -291,7 +384,7 @@ nicfi_quads_bbox = function(planet_api_key,
 
   if (!is.null(bbox_AOI)) {
     if (!inherits(bbox_AOI, 'list')) stop("The 'bbox_AOI' parameter must be of type list!", call. = F)
-    if (!all(names(bbox_AOI) %in% c('xmin', 'xmax', 'ymin', 'ymax'))) stop("The 'bbox_AOI' parameter must be a named list with the following names: 'xmin', 'xmax', 'ymin', 'ymax'!", call. = F)
+    if (!all(c('xmin', 'xmax', 'ymin', 'ymax') %in% names(bbox_AOI)) || !all(names(bbox_AOI) %in% c('xmin', 'xmax', 'ymin', 'ymax'))) stop("The 'bbox_AOI' parameter must be a named list with the following names: 'xmin', 'xmax', 'ymin', 'ymax'!", call. = F)
   }
 
   if (!is.null(wkt_AOI)) {
@@ -309,8 +402,7 @@ nicfi_quads_bbox = function(planet_api_key,
 
   Quad_Link = as.character(glue::glue('https://api.planet.com/basemaps/v1/mosaics/{mosaic_id}/quads?_page_size={page_size}&bbox={bbox_AOI$xmin},{bbox_AOI$ymin},{bbox_AOI$xmax},{bbox_AOI$ymax}'))
 
-  query_response = httr::GET(url = Quad_Link, config = httr::authenticate(user = planet_api_key, password = ""))
-  content_response = httr::content(x = query_response, as = "parsed")
+  content_response = planet_api_get(url = Quad_Link, planet_api_key = planet_api_key)
 
   content_next = content_response$`_links`$`_next`
   links_out = data.table::setDT(list(id_mosaic = mosaic_id,
@@ -447,6 +539,8 @@ aria2c_download_paths = function(mosaic_output,
   if (sum(subs_id) == 0) stop(glue::glue("Make sure that the '{mosaic_id}' appears in the 'id' column of the 'dtbl_mosaic' sublist of the 'mosaic_output' object!"), call. = F)
   idx_id = which(subs_id)
 
+  if (is.null(quads_output$quads) || nrow(quads_output$quads) == 0) stop("The 'quads_output' object does not include any Quads! Make sure that the Area of Interest of the 'nicfi_quads_bbox()' function intersects with the Mosaic.", call. = F)
+
   if (img_type == 'tif') {
     weblinks = quads_output$quads$quad_link_download
   }
@@ -575,6 +669,8 @@ aria2c_bulk_donwload = function(vector_or_file_path,
 
   if (verbose) t_start = proc.time()
 
+  if (Sys.which("aria2c") == "") stop("The 'aria2c' command was not found! Install 'aria2' first (see the README.md file of the package) or use the 'sequential_download_paths()' function.", call. = F)
+
   flag_vec = F
   if (inherits(vector_or_file_path, "character")) {
     if (all(!file.exists(vector_or_file_path))) {                  # input data in this case must be a character vector of strings ( see the examples section for more info ) [ use 'all()' because the character vector will be of length > 1 ]
@@ -593,8 +689,8 @@ aria2c_bulk_donwload = function(vector_or_file_path,
 
   ARGS = c(paste0('-j', threads),
            secondary_args_aria,
-           paste0('-d ', default_directory),
-           paste0('--input-file=', vector_or_file_path))
+           paste0('--dir=', shQuote(default_directory)),                       # quoted, so that paths that include spaces work too
+           paste0('--input-file=', shQuote(vector_or_file_path)))
 
   if (!is.null(user)) {
     ARGS = append(ARGS, paste0('--http-user=', user), after = 1)
@@ -613,7 +709,7 @@ aria2c_bulk_donwload = function(vector_or_file_path,
     if (verbose) cat("The temporary created ", vector_or_file_path, " file was removed!\n")
   }
 
-  if (verbose_dat != 0) message(glue::glue("You received an error code '{verbose_dat}'! Make sure you have 'aria2' installed!"))
+  if (verbose_dat != 0) message(glue::glue("'aria2c' ended with the exit status '{verbose_dat}', which means that not all files were downloaded! The exit status values are explained in https://aria2.github.io/manual/en/html/aria2c.html#exit-status"))
   if (verbose) compute_elapsed_time(t_start)
 
   return(verbose_dat)
@@ -702,6 +798,7 @@ sequential_download_paths = function(aria2c_file_paths,
 
   if (verbosity > 0) t_start = proc.time()
   if (!verbosity %in% 0:2) stop("The 'verbosity' parameter must be one of 0, 1 or 2", call. = F)
+  if (length(aria2c_file_paths) == 0 || length(aria2c_file_paths) %% 2 != 0) stop("The 'aria2c_file_paths' parameter must be the output of the 'aria2c_download_paths()' function (a weblink followed by the output file name for every image)!", call. = F)
   SEQ = seq(from = 1, to = length(aria2c_file_paths), by = 2)
   count_seq = 1
   LEN = length(SEQ)
@@ -718,10 +815,13 @@ sequential_download_paths = function(aria2c_file_paths,
     DOWNLOAD_PATH = gsub('out=', '', DOWNLOAD_PATH)
     DOWNLOAD_FULL_PATH = file.path(default_directory, DOWNLOAD_PATH)
 
-    utils::download.file(url = URL_LINK,
-                         destfile = DOWNLOAD_FULL_PATH,
-                         method = download_method,
-                         quiet = ifelse(verbosity == 2, FALSE, TRUE))
+    res_downl = utils::download.file(url = URL_LINK,
+                                     destfile = DOWNLOAD_FULL_PATH,
+                                     method = download_method,
+                                     mode = 'wb',                                         # binary mode, otherwise the images can be corrupted on Windows
+                                     quiet = ifelse(verbosity == 2, FALSE, TRUE))
+
+    if (!identical(as.integer(res_downl), 0L)) stop(glue::glue("The download of the file '{DOWNLOAD_PATH}' failed (status {res_downl})!"), call. = F)
 
     count_seq = count_seq + 1
   }
@@ -842,7 +942,8 @@ create_VRT_from_dir = function(dir_tifs,
                                verbose = FALSE) {
 
   if (verbose) t_start = proc.time()
-  lst_vrt = list.files(dir_tifs, pattern = file_extension, full.names = T)
+  lst_vrt = list.files(dir_tifs, full.names = T)
+  lst_vrt = lst_vrt[endsWith(tolower(lst_vrt), tolower(file_extension))]             # only files that end with the extension (not for instance '.tif.aux.xml' files)
   if (length(lst_vrt) == 0) stop(glue::glue("The directory '{dir_tifs}' does not include any files of extension '{file_extension}'!"), call. = F)
 
   if (verbose) cat(glue::glue("The VRT Mosaic will be built from  {length(lst_vrt)}  '{file_extension}' files and will be saved in  '{output_path_VRT}' ..."), '\n')
@@ -850,6 +951,8 @@ create_VRT_from_dir = function(dir_tifs,
                               source = lst_vrt,
                               destination = output_path_VRT,
                               quiet = !verbose)
+
+  if (!file.exists(output_path_VRT)) stop(glue::glue("The VRT file '{output_path_VRT}' was not created!"), call. = F)
 
   if (verbose) compute_elapsed_time(t_start)
 }

@@ -9,7 +9,7 @@ bibentry(
   author  = person("Lampros", "Mouselimis"),
   year    = year,
   note    = note,
-  url     = "https://CRAN.R-project.org/package=PlanetNICFI"
+  url     = "https://github.com/mlampros/PlanetNICFI"
 )
 
 bibentry(

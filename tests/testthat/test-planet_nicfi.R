@@ -10,9 +10,6 @@ pth_vrt = system.file('data_files/virt_rast.vrt', package = "PlanetNICFI")
 #---------------------------------------------------------------------------------------
 
 
-context("tests for the 'aria2c_download_paths' and 'proj_info_extract' functions")
-
-
 testthat::test_that("the 'aria2c_download_paths()' function returns the correct output", {
 
   res_tes = aria2c_download_paths(mosaic_output = mosaics,
